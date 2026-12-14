@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="description" content="A calm travel packing checklist that works offline.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pack List">
+<meta name="format-detection" content="telephone=no">
+<title>Pack List</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="mini" id="mini" aria-hidden="true"><b id="miniT"></b><span id="miniP"></span><div class="mbar"><i id="miniF"></i></div></div>
+
+<header class="top">
+  <h1>Pack List</h1>
+  <div class="trips" id="trips" role="group" aria-label="Trips"></div>
+</header>
+
+<section class="pass" id="pass" aria-label="Trip"></section>
+
+<div class="filterbar" id="fbar">
+  <div class="seg" id="seg" data-i="0" role="tablist" aria-label="Filter">
+    <div class="thumb"></div>
+    <button role="tab" data-f="all" aria-selected="true">All</button>
+    <button role="tab" data-f="todo" aria-selected="false">To pack</button>
+    <button role="tab" data-f="door" aria-selected="false">Door check</button>
+  </div>
+</div>
+
+<main id="list"></main>
+
+<nav class="bottom" aria-label="Actions">
+  <button class="btn-add" id="addBtn"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>Add item</button>
+  <button class="btn-reset" id="resetBtn">Reset</button>
+</nav>
+
+<div class="layer" id="tripLayer"><div class="scrim" data-close></div><div class="sheet" id="tripSheet" role="dialog" aria-modal="true"></div></div>
+<div class="layer" id="itemLayer"><div class="scrim" data-close></div><div class="sheet" id="itemSheet" role="dialog" aria-modal="true"></div></div>
+<div class="layer top" id="confLayer"><div class="scrim" data-close></div><div class="sheet" id="confSheet" role="alertdialog" aria-modal="true"></div></div>
+
+<script src="./store.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

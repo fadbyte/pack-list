@@ -1,0 +1,21 @@
+{
+  "name": "pack-list",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Pack List: a calm, offline-first travel packing checklist PWA",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "scripts": {
+    "serve": "node scripts/serve.cjs",
+    "stamp": "node scripts/stamp-sw.cjs",
+    "check:stamp": "node scripts/stamp-sw.cjs --check",
+    "size": "node scripts/size.cjs",
+    "test:unit": "node --test tests/unit/*.test.cjs",
+    "test:e2e": "playwright test -c playwright.config.cjs",
+    "test": "npm run check:stamp && npm run size && npm run test:unit && npm run test:e2e",
+    "qa": "node qa/qa-v2.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

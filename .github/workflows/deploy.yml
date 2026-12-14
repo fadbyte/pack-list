@@ -1,0 +1,88 @@
+name: Test and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Cache name = hash of every precached file (code + icons), so swapping an icon bumps the SW cache.
+      - name: Stamp service worker cache version
+        run: node scripts/stamp-sw.cjs
+      - name: Size budget (PL-16)
+        run: npm run size
+      - name: Unit tests
+        run: npm run test:unit
+      - run: npx playwright install --with-deps chromium webkit
+      - name: E2E 390x844 (Chromium Android + WebKit iPhone)
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-results
+          path: test-results/
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp index.html styles.css store.js app.js sw.js manifest.webmanifest .nojekyll _site/
+          cp -r icons _site/icons
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  live-qa:
+    if: github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium webkit
+      - name: Wait for the new service worker to be served
+        run: |
+          node scripts/stamp-sw.cjs
+          want=$(grep -o "packlist-v2-[0-9a-f]*" sw.js | head -1)
+          for i in $(seq 1 30); do
+            curl -fsS "https://fadbyte.github.io/pack-list/sw.js?cb=$RANDOM" | grep -q "$want" && exit 0; sleep 10
+          done; echo "live sw.js never showed $want"; exit 1
+      - name: QA against the live site (WebKit + Chromium)
+        run: node qa/qa-v2.cjs https://fadbyte.github.io/pack-list/ qa/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-qa
+          path: qa/out/
