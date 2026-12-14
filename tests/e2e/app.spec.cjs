@@ -104,7 +104,8 @@ test('PL-06/09/15: tap targets, 7 rows above the fold at 390x844 and 4 at 390x66
 test('PL-07: sticky mini progress and translucent filter bar', async ({ page, baseURL, request }) => {
   await fresh(page);
   await page.evaluate(() => { const s = document.querySelector('[data-sec="electronics"]'); window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 110); });
-  await page.waitForTimeout(500);
+  await expect(page.locator('#mini')).toHaveClass(/\bon\b/);
+  await page.waitForTimeout(250);
   const st = await page.evaluate(() => ({ on: document.getElementById('mini').classList.contains('on'), hidden: document.getElementById('mini').getAttribute('aria-hidden'), text: document.getElementById('mini').innerText.replace(/\s+/g, ' ').trim(),
     top: document.getElementById('fbar').getBoundingClientRect().top, stuck: document.getElementById('fbar').classList.contains('stuck'), bf: getComputedStyle(document.getElementById('fbar')).backdropFilter || getComputedStyle(document.getElementById('fbar')).webkitBackdropFilter }));
   expect(st).toMatchObject({ on: true, hidden: 'false', text: 'Seoul 0 of 65 packed', top: 34, stuck: true });

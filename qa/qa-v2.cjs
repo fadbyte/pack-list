@@ -52,7 +52,7 @@ async function run(proj) {
   const css = await (await page.request.get(new URL('styles.css', URL_).href)).text();
   const both = sel => { const i = css.indexOf(sel), r = css.slice(i, css.indexOf('}', i)); return r.includes('-webkit-backdrop-filter:saturate(180%) blur(20px)') && r.includes(';backdrop-filter:saturate(180%) blur(20px)'); };
   check('backdropSource', both('.filterbar.stuck{') && both('.mini{') && both('.bottom{'));
-  await page.evaluate(() => { const s = document.querySelector('[data-sec="electronics"]'); window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 110); }); await wait(500);
+  await page.evaluate(() => { const s = document.querySelector('[data-sec="electronics"]'); window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 110); }); await page.waitForSelector('#mini.on', { timeout: 5000 }).catch(() => {}); await wait(300);
   const mini = await page.evaluate(() => ({ on: document.getElementById('mini').classList.contains('on'), text: document.getElementById('mini').innerText.replace(/\s+/g, ' ').trim(), top: document.getElementById('fbar').getBoundingClientRect().top }));
   check('stickyMini', mini.on && mini.text === 'Seoul 0 of 65 packed' && mini.top === 34, mini);
   await shot('02-scrolled-sticky');

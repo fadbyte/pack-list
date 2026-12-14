@@ -82,17 +82,21 @@ function render(){renderTrips();renderPass();renderSeg();renderList();onScroll()
 
 /* ---------- sticky ---------- */
 var tick=false;
-function onScroll(){
-  if(tick)return;tick=true;
-  requestAnimationFrame(function(){
+function updateSticky(){
     tick=false;
     var mh=$('mini').offsetHeight,top=$('fbar').getBoundingClientRect().top;
     var on=window.scrollY>2&&top<=mh+1;
     $('mini').classList.toggle('on',on);$('mini').setAttribute('aria-hidden',!on);
     $('fbar').classList.toggle('stuck',on);
-  });
+}
+var settleT=0;
+function onScroll(){
+  if(!tick){tick=true;requestAnimationFrame(updateSticky)}
+  clearTimeout(settleT);settleT=setTimeout(updateSticky,90); // final check once scrolling has settled
 }
 window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);
+// WebKit can fire 'scroll' before the new offset is readable; re-check when scrolling settles
+if('onscrollend' in window)window.addEventListener('scrollend',updateSticky,{passive:true});
 
 /* ---------- sheets: stacked layers, background inert, focus in/out ---------- */
 var stack=[];

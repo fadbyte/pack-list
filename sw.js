@@ -1,5 +1,5 @@
 /* PackList service worker. CACHE is derived from the content of the precached files, so any change (code or icon) installs a fresh cache. */
-var CACHE='packlist-v2-cf594d1f45d6'; // stamped by scripts/stamp-sw.cjs from a hash of every SHELL file
+var CACHE='packlist-v2-aa104e7e4e8d'; // stamped by scripts/stamp-sw.cjs from a hash of every SHELL file
 var SHELL=['./','./index.html','./styles.css','./store.js','./app.js','./manifest.webmanifest',
   './icons/favicon.svg','./icons/favicon-32.png','./icons/apple-touch-icon-180.png',
   './icons/icon-192.png','./icons/icon-512.png','./icons/icon-1024.png','./icons/icon-maskable-192.png','./icons/icon-maskable-512.png'];
